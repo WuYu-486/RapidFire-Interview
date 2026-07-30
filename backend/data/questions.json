@@ -1,0 +1,430 @@
+{
+  "ai_agent": {
+    "junior": [
+      {
+        "id": "ag_j_001",
+        "question": "请解释一下什么是 RAG（Retrieval-Augmented Generation）？它主要解决了大模型的哪些问题？",
+        "dimension": "基础知识",
+        "difficulty": "basic",
+        "topic": "RAG",
+        "keywords": ["RAG", "检索增强生成", "幻觉", "知识时效性"],
+        "reference_points": [
+          "能说清 RAG 是检索 + 生成的两阶段流程：先从外部知识库召回相关内容，再交给 LLM 生成答案",
+          "指出解决的核心问题：知识截止（时效性）、私有领域知识缺失、幻觉（hallucination）",
+          "提到 RAG 相比微调的优势：成本低、知识可更新、可追溯引用来源",
+          "能举出典型应用场景，如企业知识库问答、客服系统、文档助手"
+        ]
+      },
+      {
+        "id": "ag_j_002",
+        "question": "在 RAG 系统中，Embedding 和向量数据库分别起什么作用？常见的向量数据库有哪些？",
+        "dimension": "基础知识",
+        "difficulty": "basic",
+        "topic": "RAG",
+        "keywords": ["Embedding", "向量数据库", "语义检索", "相似度"],
+        "reference_points": [
+          "解释 Embedding 把文本映射为高维向量，使语义相近的内容在向量空间中距离更近",
+          "说明向量数据库用于存储向量并支持高效的 ANN（近似最近邻）相似度检索",
+          "能列举常见向量数据库：Milvus、Pinecone、Weaviate、Qdrant、FAISS、Chroma 等",
+          "提到常见相似度度量方式：余弦相似度、欧氏距离、内积"
+        ]
+      },
+      {
+        "id": "ag_j_003",
+        "question": "什么是 Function Calling？它和让模型直接输出 JSON 文本有什么本质区别？",
+        "dimension": "基础知识",
+        "difficulty": "basic",
+        "topic": "Function Calling",
+        "keywords": ["Function Calling", "工具调用", "结构化输出", "Tool Use"],
+        "reference_points": [
+          "说明 Function Calling 是模型按预定义的 schema 输出结构化参数，由外部程序执行真实函数",
+          "区别在于：模型只决定调用哪个函数和参数，不执行函数，执行由应用层负责",
+          "相比裸 JSON 输出，Function Calling 有 schema 约束、格式更稳定、可被框架校验",
+          "能举出典型用途：查天气、查数据库、调用第三方 API"
+        ]
+      },
+      {
+        "id": "ag_j_004",
+        "question": "Function Calling 中，函数的 schema（包括 name、description、parameters）是怎么提供给模型的？description 写得好坏会有什么影响？",
+        "dimension": "基础知识",
+        "difficulty": "basic",
+        "topic": "Function Calling",
+        "keywords": ["schema", "description", "parameters", "JSON Schema"],
+        "reference_points": [
+          "说明通过 API 请求中的 tools/functions 字段，以 JSON Schema 形式声明函数签名",
+          "description 会被拼进 prompt，是模型判断何时调用、如何填参的主要依据",
+          "指出 description 写得模糊会导致误调用、漏调用或参数填错",
+          "提到 parameters 中每个字段也应有清晰描述和类型约束（required、enum 等）"
+        ]
+      },
+      {
+        "id": "ag_j_005",
+        "question": "LangGraph 是什么？它和普通的线性 Chain（如 LangChain 的 LCEL）相比有什么不同？",
+        "dimension": "基础知识",
+        "difficulty": "basic",
+        "topic": "LangGraph",
+        "keywords": ["LangGraph", "状态图", "节点", "边", "循环"],
+        "reference_points": [
+          "说明 LangGraph 是基于图（Graph）的编排框架，用节点（Node）和边（Edge）组织流程",
+          "核心区别：支持循环、条件分支和状态管理，而线性 Chain 只能单向流动",
+          "提到 State 在节点间传递和更新，是 LangGraph 的核心概念",
+          "指出 LangGraph 适合构建需要多步决策、可回退的 Agent 工作流"
+        ]
+      },
+      {
+        "id": "ag_j_006",
+        "question": "在 LangGraph 中，State、Node、Edge 这三个核心概念分别代表什么？条件边（Conditional Edge）有什么用？",
+        "dimension": "基础知识",
+        "difficulty": "basic",
+        "topic": "LangGraph",
+        "keywords": ["State", "Node", "Edge", "Conditional Edge"],
+        "reference_points": [
+          "State：贯穿整个图运行过程的共享数据结构，通常用 TypedDict 或 Pydantic 定义",
+          "Node：执行具体逻辑的函数，接收 State、返回对 State 的更新",
+          "Edge：定义节点之间的流转关系，包括普通边和条件边",
+          "Conditional Edge：根据当前 State 动态决定下一步走向哪个节点，是实现分支和循环的关键"
+        ]
+      },
+      {
+        "id": "ag_j_007",
+        "question": "什么是多 Agent 协作（Multi-Agent）？相比单个全能 Agent，为什么要拆分成多个 Agent？",
+        "dimension": "基础知识",
+        "difficulty": "basic",
+        "topic": "多Agent协作",
+        "keywords": ["Multi-Agent", "角色分工", "协作", "单一职责"],
+        "reference_points": [
+          "说明多 Agent 协作是多个各有职责的 Agent 通过通信/编排共同完成任务",
+          "拆分的好处：职责单一、prompt 更聚焦、便于复用和独立优化",
+          "提到常见模式：Supervisor（主管调度）、角色分工（如 PM/开发/测试）",
+          "能举例说明，如 AutoGen、CrewAI 中的多角色协作场景"
+        ]
+      },
+      {
+        "id": "ag_j_008",
+        "question": "什么是上下文工程（Context Engineering）？它和 Prompt Engineering 有什么区别和联系？",
+        "dimension": "基础知识",
+        "difficulty": "basic",
+        "topic": "上下文工程",
+        "keywords": ["Context Engineering", "Prompt Engineering", "上下文窗口", "信息组织"],
+        "reference_points": [
+          "说明上下文工程是系统性地组织、筛选、管理送入模型的全部信息（不只是 prompt）",
+          "区别：Prompt Engineering 偏重指令措辞，Context Engineering 关注进入上下文窗口的所有内容的质量与配比",
+          "联系：Prompt Engineering 可视为 Context Engineering 的子集",
+          "提到上下文包括：系统提示、历史对话、检索结果、工具输出、记忆等"
+        ]
+      },
+      {
+        "id": "ag_j_009",
+        "question": "大模型的上下文窗口（Context Window）是有限的，为什么不能把所有信息都塞进去？常见的上下文管理手段有哪些？",
+        "dimension": "基础知识",
+        "difficulty": "basic",
+        "topic": "上下文工程",
+        "keywords": ["Context Window", "Token 限制", "截断", "摘要"],
+        "reference_points": [
+          "说明上下文窗口有 token 上限，超出会报错或被截断",
+          "指出即使没超限，信息过多也会稀释重点、增加成本、降低效果（lost in the middle）",
+          "列举常见手段：截断、摘要压缩、检索式按需注入、滑动窗口",
+          "提到要区分关键信息和可丢弃信息，做优先级管理"
+        ]
+      },
+      {
+        "id": "ag_j_010",
+        "question": "怎么评估一个 AI Agent 的好坏？你了解哪些评估维度或常见的评估基准（benchmark）？",
+        "dimension": "基础知识",
+        "difficulty": "basic",
+        "topic": "Agent评估",
+        "keywords": ["评估", "benchmark", "准确率", "任务完成率"],
+        "reference_points": [
+          "能说出常见评估维度：任务完成率、答案准确性、响应延迟、成本、安全性",
+          "提到 RAG 场景的评估指标：faithfulness（忠实度）、answer relevancy、context precision",
+          "能列举常见基准或工具，如 RAGAS、TruLens、LangSmith、MMLU、AgentBench 等",
+          "指出评估应区分自动评估和人工评估，并需要测试集支撑"
+        ]
+      }
+    ],
+    "mid": [
+      {
+        "id": "ag_m_001",
+        "question": "在 RAG 系统中，你会如何设计 chunking（分块）策略？chunk 太大或太小分别会带来什么问题？",
+        "dimension": "原理深度",
+        "difficulty": "intermediate",
+        "topic": "RAG",
+        "keywords": ["chunking", "分块策略", "overlap", "召回质量"],
+        "reference_points": [
+          "说明 chunk 太小会丢失上下文语义、导致召回片段不完整；太大会引入噪声、稀释相关性、浪费 token",
+          "提到常见策略：固定长度 + overlap、按语义/段落/标题切分、递归切分（RecursiveCharacterTextSplitter）",
+          "指出 chunk 大小需结合 embedding 模型能力和检索 top_k 综合调优",
+          "能提到进阶手段：parent-child chunk、为 chunk 附加元数据（标题、来源）增强检索"
+        ]
+      },
+      {
+        "id": "ag_m_002",
+        "question": "当 RAG 系统检索回来的内容相关性很差、答案质量下降时，你会如何系统地排查和优化？",
+        "dimension": "实战经验",
+        "difficulty": "intermediate",
+        "topic": "RAG",
+        "keywords": ["召回优化", "rerank", "query rewriting", "hybrid search"],
+        "reference_points": [
+          "能分层定位问题：是 query 理解问题、embedding 质量问题，还是排序/生成问题",
+          "提到 query 侧优化：query rewriting、HyDE、多查询扩展（multi-query）",
+          "提到检索侧优化：混合检索（向量 + BM25 关键词）、引入 rerank 模型二次排序",
+          "强调用评估集量化每一步的召回命中率（recall@k）来验证优化效果，而非凭感觉"
+        ]
+      },
+      {
+        "id": "ag_m_003",
+        "question": "Function Calling 中，如果模型生成了不符合 schema 的参数，或者陷入了反复调用同一工具的死循环，你会怎么排查和解决？",
+        "dimension": "实战经验",
+        "difficulty": "intermediate",
+        "topic": "Function Calling",
+        "keywords": ["参数校验", "死循环", "重试", "错误处理"],
+        "reference_points": [
+          "参数不符：在应用层做 schema 校验（如 Pydantic），校验失败后把错误信息回传给模型让其修正",
+          "指出根因常是 description 不清晰或参数约束缺失，应优化 schema 描述",
+          "死循环：设置最大调用轮数（max iterations），并检测重复的调用签名",
+          "提到要把工具执行的异常结果结构化反馈给模型，而不是直接抛错中断"
+        ]
+      },
+      {
+        "id": "ag_m_004",
+        "question": "当可选工具数量很多（比如几十上百个）时，全部塞进上下文会有什么问题？你会如何设计工具的动态选择机制？",
+        "dimension": "原理深度",
+        "difficulty": "intermediate",
+        "topic": "Function Calling",
+        "keywords": ["工具检索", "动态选择", "上下文膨胀", "tool routing"],
+        "reference_points": [
+          "说明工具过多会膨胀上下文、增加成本、干扰模型选择，降低调用准确率",
+          "提出工具检索：用 embedding 对工具描述建索引，按 query 召回 top-k 相关工具再注入",
+          "提到分层/分组路由：先按类别粗筛，再在子集内精选",
+          "指出要权衡：召回工具不全会导致漏调用，需保留兜底机制并监控召回命中率"
+        ]
+      },
+      {
+        "id": "ag_m_005",
+        "question": "在 LangGraph 中，State 是如何在节点之间传递和更新的？reducer 起什么作用？请举例说明。",
+        "dimension": "原理深度",
+        "difficulty": "intermediate",
+        "topic": "LangGraph",
+        "keywords": ["State", "reducer", "状态更新", "add_messages"],
+        "reference_points": [
+          "说明每个 Node 接收当前 State，返回部分更新（partial update），由框架合并回 State",
+          "解释 reducer 定义字段的合并方式：默认覆盖，可用 Annotated + operator.add 实现追加",
+          "举例：消息列表字段常用 add_messages reducer，使各节点的消息累积而非覆盖",
+          "指出理解 reducer 对避免状态被意外覆盖、设计可靠工作流很关键"
+        ]
+      },
+      {
+        "id": "ag_m_006",
+        "question": "如何在 LangGraph 中实现 human-in-the-loop（人工介入）？checkpointer 在其中扮演什么角色？",
+        "dimension": "实战经验",
+        "difficulty": "intermediate",
+        "topic": "LangGraph",
+        "keywords": ["human-in-the-loop", "checkpointer", "interrupt", "断点恢复"],
+        "reference_points": [
+          "说明通过 interrupt_before / interrupt_after 在指定节点前后暂停执行，等待人工审批",
+          "解释 checkpointer 负责持久化每一步的 State 快照，使流程可中断、可恢复、可回放",
+          "提到人工审核后通过 Command 或更新 State 注入决策，再从断点继续",
+          "指出常见落地场景：敏感操作前的人工确认、内容审核、修正模型决策"
+        ]
+      },
+      {
+        "id": "ag_m_007",
+        "question": "在多 Agent 协作中，Supervisor 模式和 Agent 之间点对点（peer-to-peer）通信各有什么优缺点？你会如何选型？",
+        "dimension": "原理深度",
+        "difficulty": "intermediate",
+        "topic": "多Agent协作",
+        "keywords": ["Supervisor", "通信拓扑", "编排", "去中心化"],
+        "reference_points": [
+          "Supervisor 模式：中心调度，流程可控、易调试，但 supervisor 是瓶颈和单点，扩展性受限",
+          "Peer-to-peer：去中心化、灵活，但协调复杂、易失控、难追踪",
+          "选型依据：任务确定性高、需强管控用 Supervisor；探索性、并行任务可考虑去中心化",
+          "提到工程上常用 Supervisor + 子图（subgraph）分层来兼顾可控与扩展"
+        ]
+      },
+      {
+        "id": "ag_m_008",
+        "question": "多个 Agent 协作时如何避免信息在传递中丢失或被扭曲？你会如何设计 Agent 之间的消息协议？",
+        "dimension": "实战经验",
+        "difficulty": "intermediate",
+        "topic": "多Agent协作",
+        "keywords": ["消息协议", "结构化通信", "共享状态", "信息丢失"],
+        "reference_points": [
+          "指出自然语言传递易丢失细节、产生累积偏差，应尽量结构化（schema 化）通信",
+          "提到用共享 State / 黑板（blackboard）机制存放公共上下文，减少重复传递",
+          "设计消息协议时明确字段：发送方、接收方、任务类型、payload、状态码",
+          "强调对关键产出做校验和确认机制，避免下游 Agent 基于错误信息继续工作"
+        ]
+      },
+      {
+        "id": "ag_m_009",
+        "question": "上下文越长模型效果一定越好吗？你怎么理解 \"lost in the middle\" 现象，工程上如何应对？",
+        "dimension": "原理深度",
+        "difficulty": "intermediate",
+        "topic": "上下文工程",
+        "keywords": ["lost in the middle", "长上下文", "信息排序", "注意力"],
+        "reference_points": [
+          "说明长上下文不一定更好：模型对中间位置信息的注意力较弱，存在 lost in the middle 现象",
+          "指出冗余信息会稀释重点、增加成本和延迟",
+          "应对：把最关键信息放在开头或结尾、控制上下文长度、做信息压缩与去重",
+          "提到通过检索精准注入相关内容，而非堆砌全部资料，并用评估验证排序影响"
+        ]
+      },
+      {
+        "id": "ag_m_010",
+        "question": "如何评估一个 Agent 在多步任务中的表现，而不仅仅是评估单步输出的对错？",
+        "dimension": "原理深度",
+        "difficulty": "intermediate",
+        "topic": "Agent评估",
+        "keywords": ["多步评估", "轨迹评估", "过程评估", "trajectory"],
+        "reference_points": [
+          "区分结果评估（最终答案对错）与过程评估（中间步骤是否合理）",
+          "提到 trajectory evaluation：评估工具调用序列、决策路径是否高效正确",
+          "指标示例：步数效率、工具调用准确率、是否走弯路或死循环、最终任务成功率",
+          "指出可用 LLM-as-judge 对轨迹打分，并结合人工抽检校准"
+        ]
+      }
+    ],
+    "senior": [
+      {
+        "id": "ag_s_001",
+        "question": "请设计一个生产级的企业知识库 RAG 系统，需要支持多格式文档、权限隔离和增量更新。你会如何设计整体架构？",
+        "dimension": "实战经验",
+        "difficulty": "advanced",
+        "topic": "RAG",
+        "keywords": ["系统架构", "权限隔离", "增量更新", "多格式解析"],
+        "reference_points": [
+          "能给出完整数据链路：文档接入与解析（多格式）→ 分块 → embedding → 向量库 + 元数据存储",
+          "权限隔离设计：在 chunk 上记录权限元数据，检索时按用户身份做过滤（pre-filter / post-filter）",
+          "增量更新：基于文档版本/hash 做差异检测，支持 upsert 与删除，保证索引与源一致",
+          "提到工程化考量：可观测性、检索效果监控、A/B 评估、降级与缓存策略"
+        ]
+      },
+      {
+        "id": "ag_s_002",
+        "question": "RAG 系统上线后，如何建立一套持续监控和迭代优化的闭环？当线上答案质量出现波动时你怎么定位？",
+        "dimension": "实战经验",
+        "difficulty": "advanced",
+        "topic": "RAG",
+        "keywords": ["线上监控", "质量闭环", "可观测性", "回归评估"],
+        "reference_points": [
+          "建立线上指标监控：召回命中率、faithfulness、用户反馈（点赞/踩）、拒答率、延迟与成本",
+          "采集真实 query 与上下文形成回归测试集，每次改动跑离线评估对比",
+          "质量波动定位：分层归因（数据源变更、embedding 模型、rerank、prompt、模型版本）",
+          "强调 tracing（如 LangSmith）记录全链路，便于复现和定位单条 bad case"
+        ]
+      },
+      {
+        "id": "ag_s_003",
+        "question": "如何设计一个支持大规模工具（数百个）和高并发的 Function Calling 网关？需要考虑哪些安全和治理问题？",
+        "dimension": "实战经验",
+        "difficulty": "advanced",
+        "topic": "Function Calling",
+        "keywords": ["工具网关", "高并发", "安全治理", "限流"],
+        "reference_points": [
+          "架构上抽象统一的工具注册中心 + 调用网关，支持工具发现、版本管理和动态加载",
+          "安全：参数严格校验、最小权限、敏感操作需鉴权与审计日志、防 prompt 注入诱导调用",
+          "治理：限流熔断、超时与重试、幂等设计、调用配额与成本核算",
+          "提到可观测性：记录每次调用的入参出参与耗时，支持灰度和回滚"
+        ]
+      },
+      {
+        "id": "ag_s_004",
+        "question": "在一个复杂的多 Agent 系统中，如何设计容错、降级和成本控制机制，保证系统在生产环境的稳定性？",
+        "dimension": "实战经验",
+        "difficulty": "advanced",
+        "topic": "多Agent协作",
+        "keywords": ["容错", "降级", "成本控制", "生产稳定性"],
+        "reference_points": [
+          "容错：单 Agent 失败不应拖垮全局，设计重试、超时、fallback 到更简单策略或人工",
+          "降级：在依赖不可用或超预算时切换到规则引擎 / 缓存答案 / 单 Agent 模式",
+          "成本控制：限制最大轮数与 token 预算、按任务复杂度路由不同档位模型、缓存复用",
+          "强调全链路 tracing 与预算监控告警，能定位是哪个 Agent 导致成本或延迟异常"
+        ]
+      },
+      {
+        "id": "ag_s_005",
+        "question": "当多 Agent 协作出现死循环、互相推诿或目标漂移时，你会如何从架构和机制层面预防与治理？",
+        "dimension": "实战经验",
+        "difficulty": "advanced",
+        "topic": "多Agent协作",
+        "keywords": ["死循环", "目标漂移", "收敛机制", "编排治理"],
+        "reference_points": [
+          "设置全局终止条件：最大轮数、最大 token/时间预算、重复状态检测",
+          "明确职责边界与交接协议，避免职责重叠导致互相推诿",
+          "引入仲裁者（Supervisor / judge）做进度判断和强制收敛，防止目标漂移",
+          "通过共享 State 锚定原始目标，并在每轮校验当前进展是否朝向目标"
+        ]
+      },
+      {
+        "id": "ag_s_006",
+        "question": "在高并发、多轮长对话的 Agent 服务中，如何设计上下文管理策略，兼顾效果、延迟和成本？",
+        "dimension": "实战经验",
+        "difficulty": "advanced",
+        "topic": "上下文工程",
+        "keywords": ["上下文管理", "多轮对话", "成本优化", "记忆分层"],
+        "reference_points": [
+          "分层记忆设计：短期上下文（近期对话）+ 长期记忆（摘要/向量存储）按需召回",
+          "动态压缩：对历史做摘要、对工具输出做裁剪，控制每轮注入的 token 量",
+          "效果与成本权衡：按任务复杂度决定上下文预算，关键信息优先保留",
+          "工程上结合缓存（prompt cache / KV cache）降低重复上下文的延迟与成本"
+        ]
+      },
+      {
+        "id": "ag_s_007",
+        "question": "上下文工程在 Agent 中如何与记忆系统（短期/长期记忆）结合设计？请谈谈你的整体思路和取舍。",
+        "dimension": "原理深度",
+        "difficulty": "advanced",
+        "topic": "上下文工程",
+        "keywords": ["记忆系统", "短期记忆", "长期记忆", "召回"],
+        "reference_points": [
+          "区分工作记忆（当前上下文窗口）与长期记忆（外部存储），明确各自职责",
+          "长期记忆的写入与召回：什么值得记（去噪）、如何检索（语义 + 时间衰减）、如何更新与遗忘",
+          "取舍：记忆过多引入噪声和成本，过少丢失连贯性，需要评估驱动调优",
+          "提到一致性挑战：避免长期记忆与当前事实冲突，需做冲突检测与优先级处理"
+        ]
+      },
+      {
+        "id": "ag_s_008",
+        "question": "如何为一个生产级 Agent 产品搭建完整的评估体系（包括离线和在线）？如何保证评估结果可信、可指导迭代？",
+        "dimension": "实战经验",
+        "difficulty": "advanced",
+        "topic": "Agent评估",
+        "keywords": ["评估体系", "离线评估", "在线评估", "LLM-as-judge"],
+        "reference_points": [
+          "离线：构建覆盖典型场景与边界 case 的测试集，定义多维指标，纳入 CI 做回归",
+          "在线：埋点采集真实数据、用户反馈、A/B 实验，监控线上质量与成本",
+          "评估方法可信度：用人工标注校准 LLM-as-judge，分析评估器与人工的一致性",
+          "闭环：把线上 bad case 回流为测试集，形成数据飞轮持续驱动迭代"
+        ]
+      },
+      {
+        "id": "ag_s_009",
+        "question": "LLM-as-judge 方案在评估 Agent 时有哪些常见偏差和局限？在关键业务场景下你会如何提高评估的可靠性？",
+        "dimension": "原理深度",
+        "difficulty": "advanced",
+        "topic": "Agent评估",
+        "keywords": ["LLM-as-judge", "评估偏差", "可靠性", "校准"],
+        "reference_points": [
+          "指出常见偏差：位置偏好、冗偏好、自我偏好、对参考答案的过度依赖",
+          "局限：对强推理、安全性、领域专业判断不一定可靠，且自身有成本",
+          "提高可靠性：精心设计评分 rubric、多次采样投票、双盲与随机化、引入参考答案",
+          "关键场景用人工标注做金标准校准评估器，并定期复核一致性（如 Cohen's kappa）"
+        ]
+      },
+      {
+        "id": "ag_s_010",
+        "question": "请用 LangGraph 设计一个带审批流程、可回退、可审计的多步骤业务工作流（如金融风控审批），谈谈你的状态设计与异常处理。",
+        "dimension": "实战经验",
+        "difficulty": "advanced",
+        "topic": "LangGraph",
+        "keywords": ["工作流编排", "审批回退", "状态设计", "可审计"],
+        "reference_points": [
+          "用 StateGraph 建模各审批节点与条件边，State 中记录审批历史、当前阶段、决策依据",
+          "利用 checkpointer 持久化状态，支持中断、人工审批、回退到任意历史节点",
+          "异常处理：节点失败的重试与补偿、超时升级、降级到人工兜底",
+          "可审计：完整记录每步状态快照与决策轨迹，满足合规与回溯需求"
+        ]
+      }
+    ]
+  }
+}

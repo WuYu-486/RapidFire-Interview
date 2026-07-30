@@ -1,0 +1,42 @@
+# === Secrets ===
+.env
+.env.*
+*.pem
+*.key
+
+# === Python ===
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+
+# === Node ===
+node_modules/
+frontend/node_modules/
+
+# === Database ===
+*.db
+*.db-shm
+*.db-wal
+
+# === IDE ===
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# === OS ===
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# === Logs ===
+*.log
+
+# === Build ===
+frontend/dist/

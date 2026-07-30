@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>迅问 - 面试报告</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg-base: #0b0e14;
+  --bg-surface: #131720;
+  --bg-elevated: #1a2030;
+  --border: #252d3d;
+  --border-hover: #3a4560;
+  --text-primary: #e8ecf4;
+  --text-secondary: #8b95a8;
+  --text-muted: #5a6478;
+  --accent: #4f8cff;
+  --accent-hover: #6ba0ff;
+  --accent-glow: rgba(79, 140, 255, 0.12);
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --radius: 12px;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  min-height: 100vh;
+  padding: 40px 20px 80px;
+}
+
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+/* Header */
+.report-header {
+  text-align: center;
+  margin-bottom: 48px;
+}
+
+.report-header .logo {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+  margin-bottom: 20px;
+}
+
+.report-header .logo span { color: var(--accent); }
+
+.report-header h1 {
+  font-size: 26px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.report-header .meta {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+/* Score hero */
+.score-hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 48px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 40px;
+  margin-bottom: 32px;
+}
+
+.total-score {
+  text-align: center;
+}
+
+.total-score .number {
+  font-size: 72px;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.total-score .suffix {
+  font-size: 24px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.total-score .label {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-top: 8px;
+}
+
+.total-score .grade {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  background: rgba(52, 211, 153, 0.12);
+  color: var(--success);
+}
+
+.score-divider {
+  width: 1px;
+  height: 100px;
+  background: var(--border);
+}
+
+/* Dimension scores */
+.dimensions {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 320px;
+}
+
+.dim-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.dim-label {
+  width: 72px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.dim-bar {
+  flex: 1;
+  height: 8px;
+  background: var(--bg-elevated);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.dim-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+
+.dim-bar-fill.high { background: var(--success); }
+.dim-bar-fill.mid { background: var(--accent); }
+.dim-bar-fill.low { background: var(--warning); }
+
+.dim-score {
+  width: 36px;
+  text-align: right;
+  font-size: 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* Section titles */
+.section-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 40px 0 20px;
+  padding-left: 14px;
+  border-left: 3px solid var(--accent);
+}
+
+/* Question list */
+.q-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 14px;
+  transition: border-color 0.2s;
+}
+
+.q-card:hover {
+  border-color: var(--border-hover);
+}
+
+.q-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.q-card-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  flex: 1;
+  padding-right: 16px;
+}
+
+.q-card-title .q-num {
+  color: var(--accent);
+  font-weight: 700;
+  margin-right: 8px;
+}
+
+.q-card-score {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.q-card-score.s-high { background: rgba(52, 211, 153, 0.12); color: var(--success); }
+.q-card-score.s-mid { background: rgba(79, 140, 255, 0.12); color: var(--accent); }
+.q-card-score.s-low { background: rgba(251, 191, 36, 0.12); color: var(--warning); }
+
+.q-card-comment {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  padding: 12px 16px;
+  background: var(--bg-elevated);
+  border-radius: 8px;
+}
+
+.q-card-tags {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.q-tag {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 4px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.q-tag.followup {
+  border-color: rgba(251, 191, 36, 0.3);
+  color: var(--warning);
+}
+
+/* Suggestions */
+.suggestions {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+}
+
+.suggestion-item {
+  display: flex;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.suggestion-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.suggestion-item:first-child {
+  padding-top: 0;
+}
+
+.suggestion-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--accent-glow);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.suggestion-text {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.suggestion-text strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* Footer actions */
+.report-actions {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 48px;
+}
+
+.btn {
+  padding: 14px 32px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+  box-shadow: 0 4px 20px rgba(79, 140, 255, 0.3);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+
+.btn-ghost:hover {
+  border-color: var(--border-hover);
+  color: var(--text-primary);
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="report-header">
+    <div class="logo">迅问<span>.</span></div>
+    <h1>面试评估报告</h1>
+    <div class="meta">AI Agent 开发 &middot; 中级 &middot; 2026-07-29 &middot; 用时 38 分钟 &middot; 8/8 题完成</div>
+  </div>
+
+  <!-- Score hero -->
+  <div class="score-hero">
+    <div class="total-score">
+      <div class="number">7.8<span class="suffix"> / 10</span></div>
+      <div class="label">综合得分</div>
+      <div class="grade">良好 &mdash; 具备中级水平</div>
+    </div>
+    <div class="score-divider"></div>
+    <div class="dimensions">
+      <div class="dim-item">
+        <span class="dim-label">基础知识</span>
+        <div class="dim-bar"><div class="dim-bar-fill high" style="width:85%"></div></div>
+        <span class="dim-score" style="color:var(--success)">8.5</span>
+      </div>
+      <div class="dim-item">
+        <span class="dim-label">原理深度</span>
+        <div class="dim-bar"><div class="dim-bar-fill mid" style="width:72%"></div></div>
+        <span class="dim-score" style="color:var(--accent)">7.2</span>
+      </div>
+      <div class="dim-item">
+        <span class="dim-label">实战经验</span>
+        <div class="dim-bar"><div class="dim-bar-fill mid" style="width:76%"></div></div>
+        <span class="dim-score" style="color:var(--accent)">7.6</span>
+      </div>
+      <div class="dim-item">
+        <span class="dim-label">表达逻辑</span>
+        <div class="dim-bar"><div class="dim-bar-fill high" style="width:80%"></div></div>
+        <span class="dim-score" style="color:var(--success)">8.0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Per-question breakdown -->
+  <div class="section-title">逐题点评</div>
+
+  <div class="q-card">
+    <div class="q-card-header">
+      <div class="q-card-title"><span class="q-num">Q1</span>请解释 RAG 的核心架构，以及 Embedding 模型在其中扮演的角色</div>
+      <div class="q-card-score s-high">8</div>
+    </div>
+    <div class="q-card-comment">核心概念阐述准确，能解释"为什么不能全塞进 Prompt"。追问回答中提到了相似度阈值和 query rewriting，体现实战经验。扣分点：未提及 reranker 二次排序和 chunk 策略对召回的影响。</div>
+    <div class="q-card-tags">
+      <span class="q-tag followup">追问 1 次</span>
+      <span class="q-tag">基础知识</span>
+    </div>
+  </div>
+
+  <div class="q-card">
+    <div class="q-card-header">
+      <div class="q-card-title"><span class="q-num">Q2</span>线上 RAG 系统召回效果突然变差，你的排查思路是什么？</div>
+      <div class="q-card-score s-high">9</div>
+    </div>
+    <div class="q-card-comment">排查方法论成熟：先定范围（全局 vs 局部），再分环节（数据源→Embedding 服务→检索参数→bad case 分析）。提到了索引未更新和模型版本变更两个高频坑，回答充分无需追问。</div>
+    <div class="q-card-tags">
+      <span class="q-tag">实战经验</span>
+      <span class="q-tag">系统设计</span>
+    </div>
+  </div>
+
+  <div class="q-card">
+    <div class="q-card-header">
+      <div class="q-card-title"><span class="q-num">Q3</span>Function Calling 和 ReAct 模式有什么本质区别？</div>
+      <div class="q-card-score s-mid">7</div>
+    </div>
+    <div class="q-card-comment">正确指出 Function Calling 是单轮工具调用、ReAct 是多轮推理-行动循环。但对 ReAct 的"Observation 反馈修正推理路径"这一核心优势阐述不够深入，追问后补充了循环终止条件的设计，有加分。</div>
+    <div class="q-card-tags">
+      <span class="q-tag followup">追问 2 次</span>
+      <span class="q-tag">原理深度</span>
+    </div>
+  </div>
+
+  <div class="q-card">
+    <div class="q-card-header">
+      <div class="q-card-title"><span class="q-num">Q4</span>多 Agent 协作中，如何设计 Agent 间的通信协议和任务分配？</div>
+      <div class="q-card-score s-mid">7</div>
+    </div>
+    <div class="q-card-comment">提到了 Supervisor 模式和消息队列两种方案，但对任务分解的粒度控制和失败回退机制缺乏具体设计。回答偏理论，缺少"我在项目中是怎么做的"这类实战佐证。</div>
+    <div class="q-card-tags">
+      <span class="q-tag followup">追问 1 次</span>
+      <span class="q-tag">系统设计</span>
+    </div>
+  </div>
+
+  <div class="q-card">
+    <div class="q-card-header">
+      <div class="q-card-title"><span class="q-num">Q5</span>如何防范 Prompt Injection 攻击？请给出多层防御方案</div>
+      <div class="q-card-score s-high">8</div>
+    </div>
+    <div class="q-card-comment">给出了输入过滤、指令隔离、输出校验三层防御，结构清晰。提到了 system prompt 与 user input 的角色分离和 canary token 检测，说明有安全实践经验。可进一步补充对抗性测试方法。</div>
+    <div class="q-card-tags">
+      <span class="q-tag">实战经验</span>
+      <span class="q-tag">安全</span>
+    </div>
+  </div>
+
+  <div class="q-card">
+    <div class="q-card-header">
+      <div class="q-card-title"><span class="q-num">Q6</span>设计一个 Agent 的记忆系统，如何平衡短期记忆和长期记忆？</div>
+      <div class="q-card-score s-low">6</div>
+    </div>
+    <div class="q-card-comment">能区分工作记忆（上下文窗口）和长期记忆（向量存储），但对记忆压缩策略（摘要、遗忘曲线）和检索时的相关性排序缺乏设计细节。追问后仍停留在概念层面，未给出具体数据结构或算法选择。</div>
+    <div class="q-card-tags">
+      <span class="q-tag followup">追问 2 次</span>
+      <span class="q-tag">原理深度</span>
+    </div>
+  </div>
+
+  <div class="q-card">
+    <div class="q-card-header">
+      <div class="q-card-title"><span class="q-num">Q7</span>LangGraph 中的状态机如何设计？如何处理循环和条件分支？</div>
+      <div class="q-card-score s-mid">7</div>
+    </div>
+    <div class="q-card-comment">正确描述了 StateGraph 的节点-边模型和条件路由机制。但对循环终止条件的设计（最大迭代次数、状态收敛判断）和错误恢复路径着墨较少。有基本使用经验，缺乏复杂场景的深入思考。</div>
+    <div class="q-card-tags">
+      <span class="q-tag followup">追问 1 次</span>
+      <span class="q-tag">基础知识</span>
+    </div>
+  </div>
+
+  <div class="q-card">
+    <div class="q-card-header">
+      <div class="q-card-title"><span class="q-num">Q8</span>生产环境中如何对 Agent 系统做可观测性建设？</div>
+      <div class="q-card-score s-high">9</div>
+    </div>
+    <div class="q-card-comment">回答全面：trace 链路追踪（LangSmith/Langfuse）、token 用量监控、延迟 P99 告警、输出质量抽检。特别提到了"对 Agent 决策路径做 replay 调试"的方法，体现了成熟的生产经验。无需追问。</div>
+    <div class="q-card-tags">
+      <span class="q-tag">实战经验</span>
+      <span class="q-tag">工程化</span>
+    </div>
+  </div>
+
+  <!-- Suggestions -->
+  <div class="section-title">改进建议</div>
+
+  <div class="suggestions">
+    <div class="suggestion-item">
+      <div class="suggestion-num">1</div>
+      <div class="suggestion-text"><strong>深化原理层理解。</strong>在 ReAct 循环机制和 Agent 记忆系统两题上，回答停留在"是什么"层面，缺少"为什么这样设计"和"底层怎么运作"的阐述。建议阅读 ReAct 原论文和 MemGPT 论文，理解设计动机后再用自己的话复述。</div>
+    </div>
+    <div class="suggestion-item">
+      <div class="suggestion-num">2</div>
+      <div class="suggestion-text"><strong>补充实战案例。</strong>多 Agent 协作和记忆系统两题缺乏"我在项目中遇到过什么问题、怎么解决的"这类叙述。面试官非常看重"踩坑经验"。建议整理 2-3 个自己项目中的典型问题及解决方案，面试时主动带出。</div>
+    </div>
+    <div class="suggestion-item">
+      <div class="suggestion-num">3</div>
+      <div class="suggestion-text"><strong>练习结构化表达。</strong>部分回答信息点散落，建议用"总-分-总"或"结论先行 + 分点展开"的结构组织答案。例如排查类问题可以用"先说结论→分环节展开→总结优先级"的框架，让面试官更容易跟上你的思路。</div>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="report-actions">
+    <a href="index.html" class="btn btn-primary">再来一次</a>
+    <a href="interview.html" class="btn btn-ghost">回顾面试过程</a>
+  </div>
+
+</div>
+</body>
+</html>

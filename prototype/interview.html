@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>迅问 - 面试进行中</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg-base: #0b0e14;
+  --bg-surface: #131720;
+  --bg-elevated: #1a2030;
+  --bg-input: #0f1319;
+  --border: #252d3d;
+  --border-hover: #3a4560;
+  --text-primary: #e8ecf4;
+  --text-secondary: #8b95a8;
+  --text-muted: #5a6478;
+  --accent: #4f8cff;
+  --accent-hover: #6ba0ff;
+  --accent-glow: rgba(79, 140, 255, 0.12);
+  --success: #34d399;
+  --warning: #fbbf24;
+  --radius: 12px;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  height: 100vh;
+  overflow: hidden;
+}
+
+.topbar {
+  height: 56px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+}
+
+.topbar-left { display: flex; align-items: center; gap: 16px; }
+.topbar-logo { font-size: 18px; font-weight: 700; letter-spacing: 1px; }
+.topbar-logo span { color: var(--accent); }
+.topbar-meta { font-size: 13px; color: var(--text-muted); padding-left: 16px; border-left: 1px solid var(--border); }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+
+.btn-end {
+  padding: 8px 18px; border: 1px solid #ef4444; border-radius: 8px;
+  background: transparent; color: #ef4444; font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: all 0.2s;
+}
+.btn-end:hover { background: rgba(239, 68, 68, 0.1); }
+
+.main { display: flex; height: calc(100vh - 56px); }
+
+.chat-area { flex: 1; display: flex; flex-direction: column; border-right: 1px solid var(--border); }
+
+.chat-messages {
+  flex: 1; overflow-y: auto; padding: 28px 32px;
+  display: flex; flex-direction: column; gap: 20px;
+}
+
+.msg { max-width: 78%; animation: fadeIn 0.4s ease; }
+.msg.hidden { display: none; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.msg-interviewer { align-self: flex-start; }
+.msg-user { align-self: flex-end; }
+
+.msg-header { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; font-weight: 500; }
+.msg-user .msg-header { text-align: right; }
+
+.msg-bubble { padding: 14px 18px; border-radius: 12px; font-size: 14px; line-height: 1.7; }
+.msg-interviewer .msg-bubble { background: var(--bg-elevated); border: 1px solid var(--border); border-top-left-radius: 4px; }
+.msg-user .msg-bubble { background: var(--accent); color: #fff; border-top-right-radius: 4px; }
+
+.msg-tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 4px; margin-bottom: 8px; font-weight: 600; }
+.tag-question { background: rgba(79, 140, 255, 0.15); color: var(--accent); }
+.tag-followup { background: rgba(251, 191, 36, 0.12); color: var(--warning); }
+.tag-score { background: rgba(52, 211, 153, 0.12); color: var(--success); }
+
+.score-inline { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 13px; color: var(--success); font-weight: 500; }
+
+/* Typing indicator */
+.typing-indicator { align-self: flex-start; padding: 12px 18px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px; border-top-left-radius: 4px; display: none; }
+.typing-indicator.show { display: flex; gap: 5px; align-items: center; }
+.typing-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-muted); animation: blink 1.4s infinite; }
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes blink { 0%, 60%, 100% { opacity: 0.3; } 30% { opacity: 1; } }
+
+.chat-input-area { padding: 20px 32px; border-top: 1px solid var(--border); background: var(--bg-surface); }
+.input-wrapper { display: flex; gap: 12px; align-items: flex-end; }
+
+.chat-textarea {
+  flex: 1; background: var(--bg-input); border: 1.5px solid var(--border); border-radius: 10px;
+  padding: 14px 18px; color: var(--text-primary); font-size: 14px; line-height: 1.6;
+  resize: none; height: 52px; max-height: 140px; font-family: inherit; transition: border-color 0.2s;
+}
+.chat-textarea:focus { outline: none; border-color: var(--accent); }
+.chat-textarea::placeholder { color: var(--text-muted); }
+
+.btn-send {
+  width: 52px; height: 52px; border: none; border-radius: 10px; background: var(--accent);
+  color: #fff; font-size: 20px; cursor: pointer; transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.btn-send:hover { background: var(--accent-hover); box-shadow: 0 2px 16px rgba(79, 140, 255, 0.3); }
+
+/* Sidebar */
+.sidebar { width: 300px; background: var(--bg-surface); padding: 28px 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 28px; }
+.sidebar-section h3 { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 14px; }
+
+.progress-ring-wrap { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+.progress-ring { position: relative; width: 64px; height: 64px; }
+.progress-ring svg { transform: rotate(-90deg); }
+.progress-ring .ring-bg { fill: none; stroke: var(--border); stroke-width: 5; }
+.progress-ring .ring-fill { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 163.36; stroke-dashoffset: 163.36; transition: stroke-dashoffset 0.6s ease; }
+.progress-ring .ring-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; color: var(--accent); }
+
+.progress-detail { font-size: 13px; color: var(--text-secondary); line-height: 1.8; }
+.progress-detail strong { color: var(--text-primary); }
+
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stat-card { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 8px; padding: 14px; text-align: center; }
+.stat-card .val { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+.stat-card .label { font-size: 11px; color: var(--text-muted); }
+.stat-card.accent .val { color: var(--accent); }
+.stat-card.warning .val { color: var(--warning); }
+.stat-card.success .val { color: var(--success); }
+
+.q-list { display: flex; flex-direction: column; gap: 6px; }
+.q-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 6px; font-size: 13px; color: var(--text-secondary); }
+.q-item.done { color: var(--text-muted); }
+.q-item.current { background: var(--accent-glow); color: var(--text-primary); font-weight: 500; }
+.q-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.q-item.done .q-dot { background: var(--success); }
+.q-item.current .q-dot { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+.q-item.pending .q-dot { background: var(--border); }
+.q-score { margin-left: auto; font-size: 12px; font-weight: 600; }
+.q-item.done .q-score { color: var(--success); }
+
+.timer { display: flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+.timer-label { font-size: 12px; color: var(--text-muted); font-weight: 400; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-logo">迅问<span>.</span></div>
+    <div class="topbar-meta">AI Agent 开发 &middot; 中级</div>
+  </div>
+  <div class="topbar-right">
+    <button class="btn-end" onclick="if(confirm('确定结束面试？将生成已完成部分的报告。')) location.href='report.html'">结束面试</button>
+  </div>
+</div>
+
+<div class="main">
+  <div class="chat-area">
+    <div class="chat-messages" id="chatMessages">
+
+      <!-- Step 1: Q1 出题 -->
+      <div class="msg msg-interviewer" data-step="1">
+        <div class="msg-header">面试官 &middot; 第 1 题</div>
+        <div class="msg-bubble">
+          <span class="msg-tag tag-question">Question 1/8</span>
+          <p>请解释 RAG（检索增强生成）的核心架构，以及 Embedding 模型在其中扮演的角色。为什么不能直接把所有文档塞进 Prompt？</p>
+        </div>
+      </div>
+
+      <!-- Step 2: 用户回答 Q1 -->
+      <div class="msg msg-user hidden" data-step="2">
+        <div class="msg-header">我的回答</div>
+        <div class="msg-bubble">RAG 的核心是先检索再生成。用户提问后，先把问题转成向量，去向量数据库里找最相关的文档片段，然后把这些片段和问题一起拼成 Prompt 送给 LLM 生成回答。Embedding 模型负责把文本转成向量，让语义相近的内容在向量空间里距离也近。不能全塞进去是因为上下文窗口有限，而且无关信息会干扰生成质量。</div>
+      </div>
+
+      <!-- Step 3: 追问 -->
+      <div class="msg msg-interviewer hidden" data-step="3">
+        <div class="msg-header">面试官 &middot; 追问 1/2</div>
+        <div class="msg-bubble">
+          <span class="msg-tag tag-followup">Follow-up</span>
+          <p>你提到"语义相近的内容距离也近"，那在实际项目中，你是怎么评估和选择 Embedding 模型的？如果召回的 Top-K 文档相关度都不高，你怎么处理？</p>
+        </div>
+      </div>
+
+      <!-- Step 4: 用户回答追问 -->
+      <div class="msg msg-user hidden" data-step="4">
+        <div class="msg-header">我的回答</div>
+        <div class="msg-bubble">选 Embedding 模型一般看 MTEB 排行榜，然后在自己的数据上做召回率测试。我们之前对比了 bge-large-zh 和 text-embedding-3-large，最后选了后者因为多语言效果好。如果 Top-K 相关度不高，可以设一个相似度阈值，低于阈值就返回"未找到相关信息"而不是硬答，避免幻觉。另外也可以做 query rewriting，把用户问题改写后再检索一次。</div>
+      </div>
+
+      <!-- Step 5: Q1 评分 -->
+      <div class="msg msg-interviewer hidden" data-step="5">
+        <div class="msg-header">面试官 &middot; 评分</div>
+        <div class="msg-bubble">
+          <span class="msg-tag tag-score">Score</span>
+          <p>回答覆盖了核心架构和 Embedding 的作用，追问部分提到了阈值兜底和 query rewriting，有实战经验。可以进一步补充 reranker 的作用。</p>
+          <div class="score-inline">本题得分：8 / 10</div>
+        </div>
+      </div>
+
+      <!-- Step 6: Q2 出题 -->
+      <div class="msg msg-interviewer hidden" data-step="6">
+        <div class="msg-header">面试官 &middot; 第 2 题</div>
+        <div class="msg-bubble">
+          <span class="msg-tag tag-question">Question 2/8</span>
+          <p>线上 RAG 系统召回效果突然变差了，你的排查思路是什么？从哪些环节入手？</p>
+        </div>
+      </div>
+
+      <!-- Step 7: 用户回答 Q2 -->
+      <div class="msg msg-user hidden" data-step="7">
+        <div class="msg-header">我的回答</div>
+        <div class="msg-bubble">首先确认是全局变差还是某类 query 变差。然后分环节排查：1）数据源是否有变动，比如文档更新了但没重新索引；2）Embedding 服务是否正常，有没有降级或版本变更；3）检索参数，Top-K 和阈值有没有被改过；4）看 bad case，把召回结果和预期对比，判断是召回阶段问题还是排序阶段问题。</div>
+      </div>
+
+      <!-- Step 8: Q2 评分（无追问） -->
+      <div class="msg msg-interviewer hidden" data-step="8">
+        <div class="msg-header">面试官 &middot; 评分</div>
+        <div class="msg-bubble">
+          <span class="msg-tag tag-score">Score</span>
+          <p>排查思路清晰，分环节定位的方法论正确，提到了索引更新和服务版本变更这两个常见坑。回答充分，无需追问。</p>
+          <div class="score-inline">本题得分：9 / 10</div>
+        </div>
+      </div>
+
+      <!-- Step 9: Q3 出题 -->
+      <div class="msg msg-interviewer hidden" data-step="9">
+        <div class="msg-header">面试官 &middot; 第 3 题</div>
+        <div class="msg-bubble">
+          <span class="msg-tag tag-question">Question 3/8</span>
+          <p>Function Calling 和 ReAct 模式有什么本质区别？在什么场景下你会选择 ReAct 而不是直接用 Function Calling？</p>
+        </div>
+      </div>
+
+      <!-- Typing indicator -->
+      <div class="typing-indicator" id="typingIndicator">
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+      </div>
+    </div>
+
+    <div class="chat-input-area">
+      <div class="input-wrapper">
+        <textarea class="chat-textarea" id="chatInput" placeholder="输入你的回答...（Enter 发送，Shift+Enter 换行）" rows="1"></textarea>
+        <button class="btn-send" id="btnSend" title="发送">&#x27A4;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <h3>面试进度</h3>
+      <div class="progress-ring-wrap">
+        <div class="progress-ring">
+          <svg width="64" height="64" viewBox="0 0 64 64">
+            <circle class="ring-bg" cx="32" cy="32" r="26"/>
+            <circle class="ring-fill" id="ringFill" cx="32" cy="32" r="26"/>
+          </svg>
+          <div class="ring-text" id="ringText">1/8</div>
+        </div>
+        <div class="progress-detail">
+          当前：<strong id="currentQ">第 1 题</strong><br>
+          追问层级：<strong style="color:var(--warning)" id="followupCount">0 / 2</strong><br>
+          已完成：<strong id="doneCount">0 题</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <h3>实时数据</h3>
+      <div class="stat-grid">
+        <div class="stat-card accent"><div class="val" id="avgScore">—</div><div class="label">当前均分</div></div>
+        <div class="stat-card warning"><div class="val" id="totalFollowups">0</div><div class="label">追问次数</div></div>
+        <div class="stat-card success"><div class="val" id="elapsed">00:00</div><div class="label">已用时长</div></div>
+        <div class="stat-card"><div class="val" style="color:var(--text-primary)" id="remaining">~45</div><div class="label">预计剩余(分)</div></div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <h3>题目进度</h3>
+      <div class="q-list" id="qList">
+        <div class="q-item current" data-q="1"><span class="q-dot"></span>RAG 架构与 Embedding<span class="q-score"></span></div>
+        <div class="q-item pending" data-q="2"><span class="q-dot"></span>召回效果排查<span class="q-score"></span></div>
+        <div class="q-item pending" data-q="3"><span class="q-dot"></span>Function Calling vs ReAct<span class="q-score"></span></div>
+        <div class="q-item pending" data-q="4"><span class="q-dot"></span>多 Agent 协作模式<span class="q-score"></span></div>
+        <div class="q-item pending" data-q="5"><span class="q-dot"></span>Prompt Injection 防护<span class="q-score"></span></div>
+        <div class="q-item pending" data-q="6"><span class="q-dot"></span>Agent 记忆机制设计<span class="q-score"></span></div>
+        <div class="q-item pending" data-q="7"><span class="q-dot"></span>LangGraph 状态机<span class="q-score"></span></div>
+        <div class="q-item pending" data-q="8"><span class="q-dot"></span>生产环境可观测性<span class="q-score"></span></div>
+      </div>
+    </div>
+
+    <div class="sidebar-section" style="margin-top:auto;">
+      <div class="timer"><span id="timerDisplay">00:00</span><span class="timer-label">/ 预计 45:00</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  let currentStep = 1;
+  const totalSteps = 9;
+  const chatMessages = document.getElementById('chatMessages');
+  const chatInput = document.getElementById('chatInput');
+  const btnSend = document.getElementById('btnSend');
+  const typing = document.getElementById('typingIndicator');
+
+  // Timer
+  let seconds = 0;
+  setInterval(function() {
+    seconds++;
+    const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+    const s = String(seconds % 60).padStart(2, '0');
+    document.getElementById('elapsed').textContent = m + ':' + s;
+    document.getElementById('timerDisplay').textContent = m + ':' + s;
+  }, 1000);
+
+  // Sidebar state per step
+  const stepState = {
+    1: { q: 1, done: 0, followups: 0, scores: [], ring: '1/8' },
+    2: { q: 1, done: 0, followups: 0, scores: [], ring: '1/8' },
+    3: { q: 1, done: 0, followups: 1, scores: [], ring: '1/8' },
+    4: { q: 1, done: 0, followups: 1, scores: [], ring: '1/8' },
+    5: { q: 1, done: 1, followups: 1, scores: [8], ring: '1/8' },
+    6: { q: 2, done: 1, followups: 1, scores: [8], ring: '2/8' },
+    7: { q: 2, done: 1, followups: 1, scores: [8], ring: '2/8' },
+    8: { q: 2, done: 2, followups: 1, scores: [8, 9], ring: '2/8' },
+    9: { q: 3, done: 2, followups: 1, scores: [8, 9], ring: '3/8' }
+  };
+
+  function updateSidebar(step) {
+    const st = stepState[step];
+    if (!st) return;
+    document.getElementById('currentQ').textContent = '第 ' + st.q + ' 题';
+    document.getElementById('followupCount').textContent = st.followups + ' / 2';
+    document.getElementById('doneCount').textContent = st.done + ' 题';
+    document.getElementById('totalFollowups').textContent = st.followups;
+    document.getElementById('ringText').textContent = st.ring;
+
+    // Ring progress
+    const circumference = 163.36;
+    const progress = st.done / 8;
+    document.getElementById('ringFill').style.strokeDashoffset = circumference * (1 - progress);
+
+    // Avg score
+    if (st.scores.length > 0) {
+      const avg = (st.scores.reduce(function(a, b) { return a + b; }, 0) / st.scores.length).toFixed(1);
+      document.getElementById('avgScore').textContent = avg;
+    }
+
+    // Question list
+    var items = document.querySelectorAll('.q-item');
+    items.forEach(function(item) {
+      var qNum = parseInt(item.getAttribute('data-q'));
+      item.className = 'q-item ' + (qNum < st.q ? 'done' : qNum === st.q ? 'current' : 'pending');
+      if (qNum === 1 && st.done >= 1) item.querySelector('.q-score').textContent = '8';
+      if (qNum === 2 && st.done >= 2) item.querySelector('.q-score').textContent = '9';
+    });
+  }
+
+  function scrollToBottom() {
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  function advanceStep() {
+    if (currentStep >= totalSteps) {
+      // Demo end
+      if (confirm('演示到此结束（原型仅含 3 题数据）。查看完整报告？')) {
+        location.href = 'report.html';
+      }
+      return;
+    }
+
+    var nextStep = currentStep + 1;
+    var nextMsg = document.querySelector('[data-step="' + nextStep + '"]');
+    var isUserMsg = nextMsg && nextMsg.classList.contains('msg-user');
+
+    if (isUserMsg) {
+      // User message appears immediately
+      nextMsg.classList.remove('hidden');
+      currentStep = nextStep;
+      updateSidebar(currentStep);
+      scrollToBottom();
+      chatInput.value = '';
+      chatInput.style.height = '52px';
+    } else {
+      // AI message: show typing then reveal
+      typing.classList.add('show');
+      scrollToBottom();
+      setTimeout(function() {
+        typing.classList.remove('show');
+        nextMsg.classList.remove('hidden');
+        currentStep = nextStep;
+        updateSidebar(currentStep);
+        scrollToBottom();
+      }, 1200);
+    }
+  }
+
+  btnSend.addEventListener('click', advanceStep);
+  chatInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      advanceStep();
+    }
+  });
+
+  // Auto-resize textarea
+  chatInput.addEventListener('input', function() {
+    this.style.height = '52px';
+    this.style.height = Math.min(this.scrollHeight, 140) + 'px';
+  });
+
+  // Init
+  updateSidebar(1);
+})();
+</script>
+</body>
+</html>

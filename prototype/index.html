@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>迅问 - 开始面试</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg-base: #0b0e14;
+  --bg-surface: #131720;
+  --bg-elevated: #1a2030;
+  --border: #252d3d;
+  --border-hover: #3a4560;
+  --text-primary: #e8ecf4;
+  --text-secondary: #8b95a8;
+  --text-muted: #5a6478;
+  --accent: #4f8cff;
+  --accent-hover: #6ba0ff;
+  --accent-glow: rgba(79, 140, 255, 0.15);
+  --success: #34d399;
+  --warning: #fbbf24;
+  --radius: 12px;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.container {
+  width: 100%;
+  max-width: 900px;
+}
+
+.logo {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.logo h1 { font-size: 32px; font-weight: 700; letter-spacing: 2px; margin-bottom: 8px; }
+.logo h1 span { color: var(--accent); }
+.logo p { color: var(--text-secondary); font-size: 15px; }
+
+/* Two-column layout */
+.layout {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+/* Left: History */
+.history-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+
+.history-panel h2 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.history-panel h2::before {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 14px;
+  background: var(--accent);
+  border-radius: 2px;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.history-item {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.history-item:hover {
+  border-color: var(--border-hover);
+  transform: translateY(-1px);
+}
+
+.history-item.active {
+  border-color: var(--accent);
+  background: var(--accent-glow);
+}
+
+.history-item .h-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.history-item .h-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.history-item .h-score {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.history-item .h-meta {
+  font-size: 12px;
+  color: var(--text-muted);
+  display: flex;
+  gap: 12px;
+}
+
+.history-empty {
+  text-align: center;
+  padding: 32px 16px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* Right: Config */
+.config-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 36px;
+}
+
+.section-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 14px;
+}
+
+.position-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.position-card {
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 20px 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+}
+
+.position-card:hover { border-color: var(--border-hover); transform: translateY(-1px); }
+.position-card.selected { border-color: var(--accent); background: var(--accent-glow); box-shadow: 0 0 20px rgba(79, 140, 255, 0.08); }
+.position-card .icon { font-size: 28px; margin-bottom: 10px; }
+.position-card .name { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.position-card .desc { font-size: 12px; color: var(--text-muted); }
+
+.difficulty-row { display: flex; gap: 10px; margin-bottom: 36px; }
+
+.diff-btn {
+  flex: 1; padding: 12px 0; border: 1.5px solid var(--border); border-radius: 8px;
+  background: var(--bg-elevated); color: var(--text-secondary); font-size: 14px;
+  font-weight: 500; cursor: pointer; transition: all 0.2s ease;
+}
+.diff-btn:hover { border-color: var(--border-hover); color: var(--text-primary); }
+.diff-btn.selected { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
+
+.start-btn {
+  width: 100%; padding: 16px; border: none; border-radius: 10px;
+  background: var(--accent); color: #fff; font-size: 16px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s ease; letter-spacing: 1px;
+}
+.start-btn:hover { background: var(--accent-hover); box-shadow: 0 4px 24px rgba(79, 140, 255, 0.3); transform: translateY(-1px); }
+.start-btn:active { transform: translateY(0); }
+
+.info-bar {
+  display: flex; justify-content: center; gap: 24px;
+  margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border);
+}
+.info-item { font-size: 13px; color: var(--text-muted); }
+.info-item strong { color: var(--text-secondary); font-weight: 600; }
+
+/* Report preview modal */
+.report-preview {
+  display: none;
+  margin-top: 16px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  animation: fadeIn 0.3s ease;
+}
+
+.report-preview.show { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.report-preview h3 {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 14px;
+  color: var(--text-primary);
+}
+
+.preview-scores {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.preview-score-item {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-secondary);
+  padding: 6px 10px;
+  background: var(--bg-surface);
+  border-radius: 6px;
+}
+
+.preview-score-item .val { font-weight: 700; color: var(--accent); }
+
+.preview-link {
+  display: inline-block;
+  font-size: 13px;
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 500;
+}
+.preview-link:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="logo">
+    <h1>迅问<span>.</span></h1>
+    <p>AI 技术面试官 &mdash; 模拟真实面试节奏，逐题深挖，即时反馈</p>
+  </div>
+
+  <div class="layout">
+    <!-- Left: History -->
+    <div class="history-panel">
+      <h2>面试记录</h2>
+      <div class="history-list">
+        <div class="history-item" onclick="showPreview(this, 0)">
+          <div class="h-top">
+            <span class="h-title">AI Agent 开发 &middot; 中级</span>
+            <span class="h-score">7.8</span>
+          </div>
+          <div class="h-meta">
+            <span>2026-07-29</span>
+            <span>8/8 题</span>
+            <span>38 分钟</span>
+          </div>
+        </div>
+        <div class="history-item" onclick="showPreview(this, 1)">
+          <div class="h-top">
+            <span class="h-title">AI Agent 开发 &middot; 初级</span>
+            <span class="h-score">8.4</span>
+          </div>
+          <div class="h-meta">
+            <span>2026-07-26</span>
+            <span>8/8 题</span>
+            <span>31 分钟</span>
+          </div>
+        </div>
+        <div class="history-item" onclick="showPreview(this, 2)">
+          <div class="h-top">
+            <span class="h-title">Java 后端 &middot; 中级</span>
+            <span class="h-score">6.9</span>
+          </div>
+          <div class="h-meta">
+            <span>2026-07-22</span>
+            <span>6/8 题</span>
+            <span>中断</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Report preview -->
+      <div class="report-preview" id="reportPreview">
+        <h3 id="previewTitle">评估摘要</h3>
+        <div class="preview-scores" id="previewScores"></div>
+        <a href="report.html" class="preview-link">查看完整报告 &rarr;</a>
+      </div>
+    </div>
+
+    <!-- Right: Config -->
+    <div class="config-panel">
+      <div class="section-label">岗位方向</div>
+      <div class="position-grid">
+        <div class="position-card selected" onclick="selectPosition(this)">
+          <div class="icon">&#x1F916;</div>
+          <div class="name">AI Agent 开发</div>
+          <div class="desc">LLM / RAG / 工具链</div>
+        </div>
+        <div class="position-card" onclick="selectPosition(this)">
+          <div class="icon">&#x2615;</div>
+          <div class="name">Java 后端开发</div>
+          <div class="desc">Spring / 并发 / 分布式</div>
+        </div>
+      </div>
+
+      <div class="section-label">难度等级</div>
+      <div class="difficulty-row">
+        <button class="diff-btn" onclick="selectDiff(this)">初级</button>
+        <button class="diff-btn selected" onclick="selectDiff(this)">中级</button>
+        <button class="diff-btn" onclick="selectDiff(this)">高级</button>
+      </div>
+
+      <button class="start-btn" onclick="location.href='interview.html'">开始面试</button>
+
+      <div class="info-bar">
+        <span class="info-item"><strong>8</strong> 道题目</span>
+        <span class="info-item">每题追问 <strong>&le; 2</strong> 次</span>
+        <span class="info-item">预计 <strong>30-45</strong> 分钟</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function selectPosition(el) {
+  document.querySelectorAll('.position-card').forEach(function(c) { c.classList.remove('selected'); });
+  el.classList.add('selected');
+}
+function selectDiff(el) {
+  document.querySelectorAll('.diff-btn').forEach(function(b) { b.classList.remove('selected'); });
+  el.classList.add('selected');
+}
+
+var historyData = [
+  { title: 'AI Agent 开发 · 中级 · 7.8 分', dims: [['基础知识', '8.5'], ['原理深度', '7.2'], ['实战经验', '7.6'], ['表达逻辑', '8.0']] },
+  { title: 'AI Agent 开发 · 初级 · 8.4 分', dims: [['基础知识', '9.0'], ['原理深度', '8.1'], ['实战经验', '8.2'], ['表达逻辑', '8.3']] },
+  { title: 'Java 后端 · 中级 · 6.9 分（未完成）', dims: [['基础知识', '7.2'], ['原理深度', '6.5'], ['实战经验', '7.0'], ['表达逻辑', '6.8']] }
+];
+
+function showPreview(el, idx) {
+  document.querySelectorAll('.history-item').forEach(function(i) { i.classList.remove('active'); });
+  el.classList.add('active');
+
+  var data = historyData[idx];
+  var preview = document.getElementById('reportPreview');
+  document.getElementById('previewTitle').textContent = data.title;
+
+  var html = '';
+  data.dims.forEach(function(d) {
+    html += '<div class="preview-score-item"><span>' + d[0] + '</span><span class="val">' + d[1] + '</span></div>';
+  });
+  document.getElementById('previewScores').innerHTML = html;
+  preview.classList.add('show');
+}
+</script>
+</body>
+</html>
